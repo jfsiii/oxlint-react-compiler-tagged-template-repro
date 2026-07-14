@@ -2,6 +2,8 @@
 
 Repro for a `react/react-compiler` false positive introduced in oxlint **1.73.0**.
 
+Tracking issue: https://github.com/oxc-project/oxc/issues/24473
+
 A `use`-prefixed function used as a **tagged template** (`` useX`...` ``) is flagged as
 "Hooks may not be referenced as normal values, they must be called." A tagged template
 `` fn`...` `` is a call to `fn`, so the hook is being called, not passed around as a value.
