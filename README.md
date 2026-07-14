@@ -1,17 +1,21 @@
 # oxlint `react/react-compiler` false positive: hook used as a tagged template
 
-Minimal repro for a `react/react-compiler` false positive introduced in oxlint **1.73.0**.
+Repro for a `react/react-compiler` false positive introduced in oxlint **1.73.0**.
 
 A `use`-prefixed function used as a **tagged template** (`` useX`...` ``) is flagged as
 "Hooks may not be referenced as normal values, they must be called." A tagged template
 `` fn`...` `` is a call to `fn`, so the hook is being called, not passed around as a value.
 
-## Files
+`repro.tsx` uses framer-motion's `useMotionTemplate` verbatim from the docs. Motion's own
+documentation defines it as a called tagged template (https://motion.dev/docs/react-use-motion-template):
 
-- [`repro.tsx`](./repro.tsx) — dependency-free repro (no framer-motion needed).
-- [`.oxlintrc.json`](./.oxlintrc.json) — enables `react/react-compiler`.
+> useMotionTemplate is a "tagged template", meaning it is **called** as a string template rather than a normal function.
+
+So the documented, idiomatic usage of the hook is exactly what the rule flags.
 
 ## Reproduce
+
+No install needed — the rule is AST-based, so it fires without `framer-motion` present.
 
 ```sh
 npx oxlint@1.73.0 --config .oxlintrc.json --react-plugin repro.tsx
@@ -20,7 +24,8 @@ npx oxlint@1.73.0 --config .oxlintrc.json --react-plugin repro.tsx
 Output:
 
 ```
-repro.tsx:6:19: error react(react-compiler): Hooks: Hooks may not be referenced as normal values, they must be called.
+repro.tsx:7:23: error react(react-compiler): Hooks: Hooks may not be referenced as normal values, they must be called.
+repro.tsx:14:20: error react(react-compiler): Hooks: Hooks may not be referenced as normal values, they must be called.
 ```
 
 Clean on the previous release:
@@ -30,15 +35,10 @@ npx oxlint@1.72.0 --config .oxlintrc.json --react-plugin repro.tsx
 # no diagnostic
 ```
 
-## Real-world trigger
+## Files
 
-framer-motion's `useMotionTemplate` is designed to be used as a tagged template:
-
-```tsx
-const topPercent = useMotionTemplate`${yClamped}%`;
-```
-
-This is idiomatic framer-motion and now errors under oxlint 1.73.0.
+- [`repro.tsx`](./repro.tsx) — two idiomatic `useMotionTemplate` examples, verbatim from the Motion docs.
+- [`.oxlintrc.json`](./.oxlintrc.json) — enables `react/react-compiler`.
 
 ## Expected
 
